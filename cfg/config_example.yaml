@@ -5,6 +5,8 @@ path:
   mimic_cxr_path: /path/to/mimic-cxr-jpg/2.0.0/files
   mimic_ils_path: /path/to/mimic-ils/mimic_ils_instruction_answer.json
   mimic_ils_seg_mask_path: /path/to/mimic-ils/lesion_mask
+  # SIIM-ACR pneumothorax (PNG release): png_images/, png_masks/, stage_1_{train,test}_images.csv
+  siim_pneumothorax_path: /path/to/siim-acr-pneumothorax
 
 # HuggingFace cache locations exported as HF_HOME / HF_HUB_CACHE before any
 # `import torch` so vLLM and transformers find the cached weights.

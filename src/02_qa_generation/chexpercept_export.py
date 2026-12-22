@@ -14,6 +14,7 @@ Doctor-review visualization PNGs (used during dataset curation) live in
 
 import os
 import shutil
+import sys
 
 import cv2
 import numpy as np
@@ -24,6 +25,10 @@ from PIL import Image
 
 _current_dir = os.path.dirname(os.path.abspath(__file__))
 _project_root = os.path.abspath(os.path.join(_current_dir, "../.."))
+if _project_root not in sys.path:
+    sys.path.append(_project_root)
+
+from utils.config import cxr_image_path  # noqa: E402
 
 
 def load_mask_image(mask_path):
@@ -109,7 +114,7 @@ def copy_masks_to_chexpercept(
     key_id_folder = os.path.join(chexpercept_base_path, key_id)
     os.makedirs(key_id_folder, exist_ok=True)
 
-    xray_path = os.path.join(config["path"]["mimic_cxr_path"], f"{dicom_id}.png")
+    xray_path = cxr_image_path(config, dicom_id)
 
     # Negative case: only the detection_qa xray is needed.
     if deformed_mask_path == "negative":

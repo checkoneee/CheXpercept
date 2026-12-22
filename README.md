@@ -1,23 +1,20 @@
-# CheXpercept: A Benchmark for Evaluating Expert-Level Lesion Perception in Chest X-rays
+<div align="center">
 
-> [!IMPORTANT]
-> **Read the [Dataset](#dataset) section before downloading or using anything.**
-> CheXpercept is derived from MIMIC-CXR-JPG and inherits PhysioNet credentialing requirements.
-> The review-time release is private to OpenReview reviewers — **do not redistribute, mirror, or post publicly**.
+# CheXpercept: A Benchmark for Evaluating Expert-Level Lesion Perception in Chest X-rays<br>(ICLR 2027)
 
-*Under review*
+[![arXiv](https://img.shields.io/badge/arXiv-2606.21020-b31b1b.svg)](https://arxiv.org/abs/2606.21020)
+[![PhysioNet](https://img.shields.io/badge/PhysioNet-coming%20soon-lightgrey.svg)](#-dataset)
 
-Anonymous Authors
+[Geon Choi](https://checkoneee.github.io/)<sup>1</sup>, [Hangyul Yoon](https://www.linkedin.com/in/hangyul-yoon-a10838203/)<sup>1</sup>, Nalee Kim<sup>2</sup>, Jeong Yun Jang<sup>3</sup>, Hyunju Shin<sup>2</sup>, Hyunki Park<sup>4</sup>, Sang Hoon Seo<sup>2</sup>, [Edward Choi](https://mp2893.com/index.html)<sup>1</sup><br>
+<sup>1</sup>KAIST, <sup>2</sup>Samsung Medical Center, <sup>3</sup>Konkuk University Medical Center, <sup>4</sup>Korea University Guro Hospital
 
-Anonymous Institutions
-
-[\[Paper\]](#citation) [\[Dataset\]](#dataset) [\[Code\]](#repository-structure)
+</div>
 
 ---
 
-## Overview
+## 🎯 Summary
 
-CheXpercept is a sequential, multi-level perception benchmark that evaluates vision-language models (VLMs) on chest X-ray (CXR) lesion perception. It mirrors the cognitive workflow of a radiologist across three levels of perception — coarse, fine, and semantic — through four sequential QA stages.
+CheXpercept is a sequential, multi-level perception benchmark that evaluates vision-language models (VLMs) on chest X-ray (CXR) lesion perception. It mirrors the cognitive workflow of a radiologist across three levels of perception (coarse, fine, and semantic) through four sequential QA stages.
 
 | Stat | Value |
 |------|-------|
@@ -29,9 +26,12 @@ CheXpercept is a sequential, multi-level perception benchmark that evaluates vis
 
 **Target lesions:** atelectasis, cardiomegaly, consolidation, edema, effusion, opacity, pneumonia
 
----
+## 📰 News
+- [Dec 2026] 🗄️ The benchmark will be released on **PhysioNet** soon.
+- [Dec 2026] 🎉 Our paper has been accepted to **ICLR 2027**!
+- [Jun 2026] 📜 Preprint is available on [arXiv](https://arxiv.org/abs/2606.21020).
 
-## Benchmark Structure
+## 🧭 Benchmark Structure
 
 ### Evaluation Stages
 
@@ -56,9 +56,7 @@ The pipeline branches dynamically based on lesion presence and mask quality:
 
 Cardiomegaly is a structural exception: Stage 4 attributes (lung-based) are not applicable, so its RR path is 1 → 2 → 3 and RF path is 1 → 2.
 
----
-
-## Repository Structure
+## 📁 Repository Structure
 
 ```
 CheXpercept/
@@ -95,11 +93,9 @@ Stage 03: chexpercept/ + CXR images → VLM evaluation → outputs/{model}/oracl
 Stage 04: evaluation outputs → per-stage accuracy tables and visualizations
 ```
 
----
+## 💾 Dataset
 
-## Dataset
-
-> **Distribution during peer review.** The CheXpercept benchmark is being released only as a private link on the OpenReview submission page (see the paper's supplementary material). It is **not** linked from this GitHub repository, and **must not be redistributed** outside of the review context. After publication it will be hosted on PhysioNet with the standard credentialing flow described below.
+The CheXpercept benchmark will be released on PhysioNet soon. This section will link to the PhysioNet project page once it is published.
 
 Because CheXpercept is derived from MIMIC-CXR-JPG, it inherits PhysioNet's restricted-access requirements. **By using these files you commit to:**
 
@@ -107,7 +103,7 @@ Because CheXpercept is derived from MIMIC-CXR-JPG, it inherits PhysioNet's restr
 - Not posting them publicly (cloud buckets, code-hosting forks, paper supplementary material, etc.).
 - Deleting your local copy if you cease to be an authorized user.
 
-We strongly recommend completing the standard PhysioNet credentialing **before** downloading the review copy, even though we cannot enforce it during review. Specifically:
+To access the files, users must meet the same credentialing requirements as MIMIC-CXR:
 
 1. Become a [credentialed PhysioNet user](https://physionet.org/settings/credentialing/).
 2. Complete the required **CITI "Data or Specimens Only Research"** training and upload the certificate to PhysioNet.
@@ -115,23 +111,18 @@ We strongly recommend completing the standard PhysioNet credentialing **before**
    - [MIMIC-CXR-JPG](https://physionet.org/content/mimic-cxr-jpg/2.0.0/)
    - [MIMIC-ILS](https://physionet.org/content/mimic-cxr-ext-ils/)
 
-The provisional review-time release is a concession to the venue's reproducibility requirements; the credentialed PhysioNet release is the long-term distribution channel.
-
----
-
-## Data Requirements
+## 📦 Data Requirements
 
 To run the **full pipeline** (Stages 00 → 04 from raw MIMIC), you also need local copies of the upstream datasets, both behind the same PhysioNet credentialing flow above:
 
 1. Download [MIMIC-CXR-JPG](https://physionet.org/content/mimic-cxr-jpg/2.0.0/) (CXR images + reports + metadata).
 2. Download [MIMIC-ILS](https://physionet.org/content/mimic-cxr-ext-ils/) (lesion segmentation masks + instructions).
-3. Update the paths in `cfg/config.yaml` to point to your local copies.
+3. (Optional, pneumothorax only) Download the PNG release of [SIIM-ACR Pneumothorax Segmentation](https://www.kaggle.com/c/siim-acr-pneumothorax-segmentation) under the dataset's own terms. The folder must contain `png_images/`, `png_masks/`, `stage_1_train_images.csv` and `stage_1_test_images.csv` (columns `new_filename`, `ImageId`, `has_pneumo`).
+4. Update the paths in `cfg/config.yaml` to point to your local copies (and `path.siim_pneumothorax_path` if you use SIIM-ACR).
 
-To run **only the smoke test** (`sample_test.sh`) or **only Stage 03 + 04** (`eval_chexpercept.sh` against the released benchmark), the upstream MIMIC datasets are **not required** — the benchmark bundle includes the CXR images you need.
+To run **only the smoke test** (`sample_test.sh`) or **only Stage 03 + 04** (`eval_chexpercept.sh` against the released benchmark), the upstream datasets are **not required**, since the benchmark bundle includes the CXR images you need.
 
----
-
-## Setup
+## 🛠️ Setup
 
 ### Environments
 
@@ -184,30 +175,11 @@ cp cfg/config_example.yaml cfg/config.yaml
 # Edit cfg/config.yaml with your dataset paths
 ```
 
-### Troubleshooting
+## 🚀 Quick Start
 
-**`ImportError: libcusparse.so.12: undefined symbol: __nvJitLinkGetErrorLogSize_12_9`**
+Two top-level shell scripts wrap the whole pipeline. Use these for the common cases; drop down to the per-stage commands in the Usage section only when you need to customize.
 
-This appears at `import torch` when the `nvidia-cusparse-cu12` and `nvidia-nvjitlink-cu12`
-versions installed by pip into a conda env disagree on the CUDA minor version.
-Prepend the env's bundled `nvjitlink` library to `LD_LIBRARY_PATH` so the loader picks
-the matching one before launching any script:
-
-```bash
-# Run after `conda activate <env>` (works for any env using torch + CUDA 12.x wheels).
-export LD_LIBRARY_PATH=$(python -c "import nvidia.nvjitlink as m; print(list(m.__path__)[0])")/lib:$LD_LIBRARY_PATH
-```
-
-You may want to add the line to your shell profile or to a small wrapper script that
-activates the env before running Stage 03 (or any other torch-using stage).
-
----
-
-## Quick Start
-
-Two top-level shell scripts wrap the whole pipeline. Use these for the common cases; drop down to the per-stage commands in [Usage](#usage) only when you need to customize.
-
-### `sample_test.sh` — end-to-end smoke test
+### `sample_test.sh`: end-to-end smoke test
 
 Runs **Stages 00 → 04** on a single positive + single negative case using the bundled fixtures under `data/sample_test/`, so no MIMIC access is required. Use it to verify your environment before running anything serious.
 
@@ -223,11 +195,11 @@ What it does:
 3. Skips two GPU-heavy steps (`01_generate_rosalia_pred.py` and `00_generate_anatomy_mask.py`) and pre-stages their outputs from fixtures.
 4. Auto-fills the `optimal?` annotation column with `y`. Production runs must use real annotations.
 
-Total time: ~3–4 minutes.
+Total time: about 3 to 4 minutes.
 
 Prereqs: `rosalia` and `chexpercept` envs created from `envs/*.yml`, `api_info/api_keys.yaml` configured with at least the HF token.
 
-### `eval_chexpercept.sh` — full benchmark evaluation
+### `eval_chexpercept.sh`: full benchmark evaluation
 
 Runs **Stage 03 + Stage 04** on the downloaded CheXpercept benchmark. All arguments are forwarded to `00_eval.py`, then the per-model summary is aggregated.
 
@@ -245,11 +217,9 @@ ENV=my-chexpercept-env       bash eval_chexpercept.sh --model medgemma1.5  # cus
 
 Defaults: `CUDA_VISIBLE_DEVICES=0`, `ENV=chexpercept` (auto-switches to `hulumed` for `--model hulu-med`).
 
-Larger models need more GPUs — set `CUDA_VISIBLE_DEVICES` accordingly.
+Larger models need more GPUs, so set `CUDA_VISIBLE_DEVICES` accordingly.
 
----
-
-## Usage
+## ⚙️ Usage
 
 ### Stage 00: Source Data Curation
 
@@ -277,6 +247,14 @@ python src/00_source_data_curation/04_distribute_labeling.py
 
 After annotators mark the `optimal?` column in the labeling sheets, proceed to Stage 01.
 
+Optional: pneumothorax cases can be built from SIIM-ACR, whose ground-truth masks serve as the optimal masks (rows are written with `optimal?` already set). Run this after the MIMIC sheets are final; re-running it replaces the earlier pneumothorax rows.
+
+```bash
+# (Optional) Sample SIIM-ACR pneumothorax cases (230 positives across mask-size quintiles, 100 negatives)
+python src/00_source_data_curation/05_prepare_siim_pneumothorax.py --config cfg/config.yaml
+```
+
+
 ### Stage 01: Mask Deformation
 
 Generates lung/heart anatomy masks (CheXmask-U + CXAS), then deforms optimal masks using SAM3 to produce suboptimal candidates.
@@ -289,6 +267,9 @@ python src/01_mask_deformation/00_generate_anatomy_mask.py --config cfg/config.y
 
 # 2. Deform optimal masks (uses the annotated `optimal?` rows from Stage 00)
 python src/01_mask_deformation/01_deform_mask.py --config cfg/config.yaml --num-workers 8
+
+# (Optional, pneumothorax) Keep 200 deformed cases across mask-size deciles (100 RF + 100 RR in Stage 02)
+python src/00_source_data_curation/06_select_siim_pneumothorax_cases.py
 ```
 
 ### Stage 02: QA Generation
@@ -299,11 +280,14 @@ Generates QA pairs from Stage 01 deformation results and writes the per-key_id i
 conda activate chexpercept
 
 python src/02_qa_generation/00_generate_qa.py --config cfg/config.yaml --num-workers 8
+
+# (Optional, pneumothorax) Redraw the correct-mask images from the raw SIIM-ACR masks
+python src/02_qa_generation/01_overlay_siim_raw_masks.py
 ```
 
 Outputs land under `src/02_qa_generation/outputs/`:
-- `qa_results/qa_results.json` — all QA dicts keyed by key_id
-- `chexpercept/<key_id>/...` — image bundle (detection, contour QA images, fakes)
+- `qa_results/qa_results.json`: all QA dicts keyed by key_id
+- `chexpercept/<key_id>/...`: image bundle (detection, contour QA images, fakes)
 
 To run Stage 03 against this output, copy or symlink to `data/chexpercept/`:
 ```bash
@@ -346,9 +330,9 @@ Default `--benchmark-dir` is `data/chexpercept/`. Override with `--benchmark-dir
 
 **Oracle settings:**
 
-- `none` — End-to-End: model's own answers carry forward (strictest, most clinically realistic)
-- `implicit` — Oracle-Passed: prior errors are silently corrected to isolate per-stage capability
-- `explicit` — Ground truth is prepended explicitly before each stage
+- `none` (End-to-End): model's own answers carry forward (strictest, most clinically realistic)
+- `implicit` (Oracle-Passed): prior errors are silently corrected to isolate per-stage capability
+- `explicit`: ground truth is prepended explicitly before each stage
 
 ### Stage 04: Result Analysis
 
@@ -366,25 +350,14 @@ By default it scans `src/03_eval_vlm_on_chexpercept/outputs/<provider>_<model>/o
 
 Pass `--results-dir <path>` to point at a different Stage 03 output directory.
 
----
+## 📝 Citation
+If you find our work useful, please cite as below or leave a star to this repository.
 
-## Models
-
-We evaluate 14 VLMs: 4 proprietary and 10 open-source (5 general-domain, 5 medical-domain).
-
-| Domain | Model | Alias |
-|--------|-------|-------|
-| General | Qwen3.6-27B | `qwen3.6-27b` |
-| General | Qwen3.5-122B (MoE) | `qwen3.5-moe` |
-| General | GLM-4.6V | `glm-4v` |
-| General | InternVL3.5-38B | `internvl3.5` |
-| General | Gemma4-31B | `gemma4` |
-| Medical | MedGemma-27B | `medgemma` |
-| Medical | MedGemma1.5-4B | `medgemma1.5` |
-| Medical | HuatuoGPT-Vision-7B | `huatuo` |
-| Medical | Lingshu-32B | `lingshu` |
-| Medical | Hulu-Med-32B | `hulu-med` |
-| Proprietary | Gemini-3.1-Pro | via `--provider gemini` |
-| Proprietary | Gemini-3.1-Flash | via `--provider gemini` |
-| Proprietary | GPT-5.4 | via `--provider azure` |
-| Proprietary | GPT-5.4-nano | via `--provider azure` |
+```
+@article{choi2026chexpercept,
+  title={CheXpercept: A Benchmark for Evaluating Expert-Level Lesion Perception in Chest X-rays},
+  author={Choi, Geon and Yoon, Hangyul and Kim, Nalee and Jang, Jeong Yun and Shin, Hyunju and Park, Hyunki and Seo, Sang Hoon and Choi, Edward},
+  journal={arXiv preprint arXiv:2606.21020},
+  year={2026}
+}
+```

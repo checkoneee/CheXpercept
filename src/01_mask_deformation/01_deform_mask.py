@@ -23,7 +23,7 @@ _sam3_dir = os.path.join(_current_dir, "sam3")
 if _sam3_dir not in sys.path:
     sys.path.insert(0, _sam3_dir)
 
-from utils.config import open_config
+from utils.config import open_config, cxr_image_path
 import pandas as pd
 from PIL import Image
 from select_point import select_points
@@ -117,13 +117,13 @@ def prepare_lung_masks(cxas_pred_path, dicom_id, chex_left, chex_right, refined_
     return left, right
 
 
-def load_data(row, mimic_cxr_path, rosalia_pred_path, chexmasku_pred_path):
+def load_data(row, config, rosalia_pred_path, chexmasku_pred_path):
     target   = row['target']
     key_id   = row['key_id']
     dicom_id = row['dicom_id']
     pair_id  = row['pair_id']
 
-    image = Image.open(os.path.join(mimic_cxr_path, dicom_id + '.png'))
+    image = Image.open(cxr_image_path(config, dicom_id))
     mask  = Image.open(os.path.join(rosalia_pred_path, target, pair_id, 'pred_mask.png'))
     if mask.size != (1024, 1024):
         mask = mask.resize((1024, 1024), resample=Image.NEAREST)
@@ -141,11 +141,10 @@ def process_single_sample(args):
     row = pd.Series(row_dict)
 
     try:
-        mimic_cxr_path = config['path']['mimic_cxr_path']
         save_visualization = config.get('mask_deformation', {}).get('save_visualization', True)
 
         target, key_id, dicom_id, image, mask, chex_left, chex_right = load_data(
-            row, mimic_cxr_path, rosalia_pred_path, chexmasku_pred_path
+            row, config, rosalia_pred_path, chexmasku_pred_path
         )
 
         output_path = os.path.join(output_dir, key_id)

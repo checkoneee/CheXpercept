@@ -133,9 +133,11 @@ def estimate_single_qa(
         history_image_count += num_images
 
     # Stage 1: Detection QA (all paths)
+    case_root = os.path.join(chexpercept_path, key_id)
     detection_qa = qa.get("detection_qa", {})
     if detection_qa:
-        img_path = os.path.join(chexpercept_path, key_id, "detection_qa", "xray.png")
+        rel_path = detection_qa.get("relative_path", "detection_qa/xray.png")
+        img_path = os.path.join(case_root, rel_path)
         num_imgs = 1 if os.path.exists(img_path) else 0
         _add_call(detection_qa.get("question", ""), num_imgs)
 
@@ -149,11 +151,10 @@ def estimate_single_qa(
     contour_qa = qa.get("contour_qa", {})
     contour_eval_qa = contour_qa.get("contour_eval_qa", {})
     if contour_eval_qa:
-        contour_root = os.path.join(chexpercept_path, key_id, "contour_qa")
         rel_path = contour_eval_qa.get("relative_path", "")
         num_imgs = 0
         if rel_path:
-            img_path = os.path.join(contour_root, rel_path)
+            img_path = os.path.join(case_root, rel_path)
             if os.path.exists(img_path):
                 num_imgs = 1
         _add_call(contour_eval_qa.get("question", ""), num_imgs)
@@ -162,9 +163,12 @@ def estimate_single_qa(
     if qa_path == "revision_required":
         expansion_qa = contour_qa.get("contour_revision_qa_expansion", {})
         initial_context = contour_qa.get("initial_context", "")
-        revision_folder = os.path.join(chexpercept_path, key_id, "contour_qa", "contour_revision_qa")
         if expansion_qa:
-            img_path = os.path.join(revision_folder, "xray_with_mask_and_points.png")
+            rel_points = expansion_qa.get(
+                "relative_path",
+                "contour_qa/contour_revision_qa/xray_with_mask_and_points.png",
+            )
+            img_path = os.path.join(case_root, rel_points)
             num_imgs = 1 if os.path.exists(img_path) else 0
             question = f"{initial_context}\n\n{expansion_qa.get('question', '')}"
             _add_call(question, num_imgs)
@@ -178,7 +182,7 @@ def estimate_single_qa(
             num_imgs = 0
             for opt in revision_result_qa.get("answer_options", []):
                 rp = opt.get("relative_path")
-                if rp and os.path.exists(os.path.join(revision_folder, rp)):
+                if rp and os.path.exists(os.path.join(case_root, rp)):
                     num_imgs += 1
             _add_call(revision_result_qa.get("question", ""), num_imgs)
 

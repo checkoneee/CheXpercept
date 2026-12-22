@@ -118,7 +118,9 @@ def evaluate_detection_qa(
     if not detection_qa:
         return None, chat_history
 
-    img_path = os.path.join(chexpercept_path, key_id, "detection_qa", "xray.png")
+    case_root = os.path.join(chexpercept_path, key_id)
+    rel_path = detection_qa.get("relative_path", "detection_qa/xray.png")
+    img_path = os.path.join(case_root, rel_path)
     if not os.path.exists(img_path):
         print(f"Warning: Image not found: {img_path}")
         return None, chat_history
@@ -150,9 +152,9 @@ def evaluate_contour_evaluation_qa(
     if not contour_qa or not contour_eval_qa:
         return None, chat_history
 
-    contour_root = os.path.join(chexpercept_path, key_id, "contour_qa")
-    if not os.path.exists(contour_root):
-        print(f"Warning: Folder not found: {contour_root}")
+    case_root = os.path.join(chexpercept_path, key_id)
+    if not os.path.exists(os.path.join(case_root, "contour_qa")):
+        print(f"Warning: Folder not found: {os.path.join(case_root, 'contour_qa')}")
         return None, chat_history
 
     oracle = return_oracle_answer(qa, results, step="contour_evaluation_qa")
@@ -174,7 +176,7 @@ def evaluate_contour_evaluation_qa(
     imgs = []
     rel_path = contour_eval_qa.get("relative_path", "")
     if rel_path:
-        img_path = os.path.join(contour_root, rel_path)
+        img_path = os.path.join(case_root, rel_path)
         if os.path.exists(img_path):
             imgs.append(img_path)
 
@@ -205,12 +207,12 @@ def evaluate_contour_revision_qa(
     if not contour_qa:
         return {}, chat_history
 
-    contour_root = os.path.join(chexpercept_path, key_id, "contour_qa")
-    if not os.path.exists(contour_root):
-        print(f"Warning: Folder not found: {contour_root}")
+    case_root = os.path.join(chexpercept_path, key_id)
+    revision_folder = os.path.join(case_root, "contour_qa", "contour_revision_qa")
+    if not os.path.exists(revision_folder):
+        print(f"Warning: Folder not found: {revision_folder}")
         return {}, chat_history
 
-    revision_folder = os.path.join(contour_root, "contour_revision_qa")
     responses = {}
 
     results["contour_revision_qa"]["ground_truth"] = {
@@ -237,7 +239,10 @@ def evaluate_contour_revision_qa(
 
     # 1. Expansion QA
     expansion_qa = contour_qa.get("contour_revision_qa_expansion", {})
-    img_path = os.path.join(revision_folder, "xray_with_mask_and_points.png")
+    rel_points = expansion_qa.get(
+        "relative_path", "contour_qa/contour_revision_qa/xray_with_mask_and_points.png"
+    )
+    img_path = os.path.join(case_root, rel_points)
     if expansion_qa and os.path.exists(img_path):
         responses["expansion"], chat_history = _infer(
             model_id, llm_model, sampling_params,
@@ -283,10 +288,10 @@ def evaluate_contour_revision_qa(
                     )
 
         imgs = [
-            os.path.join(revision_folder, opt["relative_path"])
+            os.path.join(case_root, opt["relative_path"])
             for opt in revision_result_qa.get("answer_options", [])
             if opt.get("relative_path")
-            and os.path.exists(os.path.join(revision_folder, opt["relative_path"]))
+            and os.path.exists(os.path.join(case_root, opt["relative_path"]))
         ]
         if imgs:
             responses["revision_result"], chat_history = _infer(

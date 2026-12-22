@@ -32,7 +32,7 @@ for _path in [
         sys.path.insert(0, _path)
 
 from models.HybridGNet2IGSC import HybridGNetHF
-from utils.config import open_config
+from utils.config import open_config, cxr_image_path
 
 warnings.filterwarnings("ignore", message=".*num_features.*affine=False")
 
@@ -52,11 +52,11 @@ def get_dicom_ids_from_csv(csv_path):
     return list(dict.fromkeys(df["dicom_id"].tolist()))
 
 
-def copy_images_for_cxas(dicom_ids, image_dir, cxas_input_dir):
+def copy_images_for_cxas(dicom_ids, config, cxas_input_dir):
     os.makedirs(cxas_input_dir, exist_ok=True)
     copied = 0
     for dicom_id in dicom_ids:
-        src = os.path.join(image_dir, f"{dicom_id}.png")
+        src = cxr_image_path(config, dicom_id)
         if not os.path.isfile(src):
             print(f"  [Skip] not found: {src}")
             continue
@@ -78,7 +78,7 @@ def run_cxas(cxas_input_dir, cxas_output_dir, batch_size=48):
     )
 
 
-def run_chexmasku(meta_csv_path, image_dir, output_dir, device="cuda"):
+def run_chexmasku(meta_csv_path, config, output_dir, device="cuda"):
     meta = pd.read_csv(meta_csv_path)
     os.makedirs(output_dir, exist_ok=True)
 
@@ -86,7 +86,7 @@ def run_chexmasku(meta_csv_path, image_dir, output_dir, device="cuda"):
 
     for _, row in meta.iterrows():
         dicom_id = row['dicom_id']
-        image_path = os.path.join(image_dir, f"{dicom_id}.png")
+        image_path = cxr_image_path(config, dicom_id)
         if not os.path.isfile(image_path):
             print(f"  [Skip] not found: {image_path}")
             continue
@@ -112,7 +112,6 @@ def run_chexmasku(meta_csv_path, image_dir, output_dir, device="cuda"):
 
 def main(args):
     config = open_config(args.config)
-    image_dir = config['path']['mimic_cxr_path']
 
     stage00_out = os.path.join(_project_root, "src", "00_source_data_curation", "outputs", "rosalia_pred")
     meta_csv_path = args.meta_csv or os.path.join(stage00_out, "labeling_sheet.csv")
@@ -125,7 +124,7 @@ def main(args):
     dicom_ids = get_dicom_ids_from_csv(meta_csv_path)
     print(f"{len(dicom_ids)} unique dicom_ids from {meta_csv_path}")
 
-    n = copy_images_for_cxas(dicom_ids, image_dir, cxas_input_dir)
+    n = copy_images_for_cxas(dicom_ids, config, cxas_input_dir)
     print(f"Copied {n} images -> {cxas_input_dir}")
 
     if n > 0:
@@ -136,7 +135,7 @@ def main(args):
         print("CXAS skipped (no images).")
 
     print("Running CheXmask-U...")
-    run_chexmasku(meta_csv_path, image_dir, chexmasku_out)
+    run_chexmasku(meta_csv_path, config, chexmasku_out)
     print(f"CheXmask-U output: {chexmasku_out}")
 
 

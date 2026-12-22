@@ -87,6 +87,32 @@ OPENSOURCE_MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
     },
 
     # -----------------------------------------------------------------------
+    # General-domain base models of the medical VLMs (base-vs-medical comparison)
+    # -----------------------------------------------------------------------
+    "gemma3-4b": {
+        "model_name": "google/gemma-3-4b-it",
+        "domain": "general",
+        "description": "Gemma3 4B (base of MedGemma-1.5-4B)",
+        "max_model_len": 65536,
+        "trust_remote_code": True,
+        "limit_mm_per_prompt": {"image": 7},
+    },
+    "qwen2.5vl-7b": {
+        "model_name": "Qwen/Qwen2.5-VL-7B-Instruct",
+        "domain": "general",
+        "description": "Qwen2.5-VL 7B (base of HuatuoGPT-Vision-7B)",
+        "max_model_len": 65536,
+        "limit_mm_per_prompt": {"image": 7},
+    },
+    "qwen2.5vl-32b": {
+        "model_name": "Qwen/Qwen2.5-VL-32B-Instruct",
+        "domain": "general",
+        "description": "Qwen2.5-VL 32B (base of Lingshu-32B and Hulu-Med-32B)",
+        "max_model_len": 65536,
+        "limit_mm_per_prompt": {"image": 7},
+    },
+
+    # -----------------------------------------------------------------------
     # Medical-domain models
     # -----------------------------------------------------------------------
     "medgemma": {
